@@ -85,7 +85,7 @@ steam_generator.outermost_tube.inner_radius_m = ...
 
 %% p/D
 steam_generator.p_D = 1.4182;
-steam_generator.p = steam_generator.p_D * steam_generator.outermost_tube.external_diameter_m;
+%steam_generator.p = steam_generator.p_D * steam_generator.outermost_tube.external_diameter_m;
 
 %%tabella acqua
-Tabella_H20= readtable ('proprieta_termodinamiche_180bar.xlsx');
+Tabella_H20= readtable ('proprietà termodinamiche acqua 2.0.xls', VariableNamingRule='preserve');
