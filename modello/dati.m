@@ -1,13 +1,15 @@
 %% materiali
 % fluidi
 
-% Colonna 1: Temperatura [°C] | Colonna 2: Densità [kg/m^3]
 materiali.pb.rho = @(T) 11441 - 1.2795*(T+d2k);          % kg/m^3
 materiali.pb.mu  = @(T) 4.55e-4*exp(1069./(T+d2k));      % Pa*s
 materiali.pb.k   = @(T) 9.2 + 0.011*(T+d2k);             % W/m/K
 materiali.pb.cp  = @(T) 176.2 - 4.923e-2*(T+d2k) ...
                       + 1.544e-5*(T+d2k).^2 ...
                       - 1.524e6*(T+d2k).^(-2);           % J/kg/K
+
+
+
 %% CORE DATA
 core.thermal_power_MW = 300;
 core.coolant_mass_flow_kg_s = 25984;
@@ -40,7 +42,7 @@ steam_generator.pressure_bar = 180;
 steam_generator.Nt = 510;
 steam_generator.coolant_mass_flow_kg_s = core.coolant_mass_flow_kg_s /8;
 
-
+s.power_MW = 37.5;
 
 %% SLAVE TUBE DATA
 steam_generator.slave_tube.external_diameter_m = 9.52e-3;
