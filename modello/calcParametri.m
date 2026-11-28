@@ -23,5 +23,3 @@ coolant.h = coolant.Nu * materiali.pb.k(coolant.Tmean)/Deq;
 
 R.rhpb_l= 1/(coolant.h * 2*Pi);
 
-
-%acqua secondario
