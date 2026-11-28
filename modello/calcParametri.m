@@ -6,4 +6,5 @@ Om = sqrt(3)/4*steam_generator.p^2 - (pi/2)*(steam_generator.outermost_tube.oute
 Om_tot = Om * steam_generator.Nt*2;  %%% !!! facciamo un check (vd paper analytic approach...)
 
 %% velocità piombo nel SG
-v_pb = core.coolant_mass_flow_kg_s/((materiali.pb.rho(4)*Om_tot)*8);
+coolant.Tmean=(coolant.outlet_temperature_C+coolant.inlet_temperature_C)/2;
+v_pb = core.coolant_mass_flow_kg_s/((materiali.pb.rho(coolant.Tmean)*Om_tot)*8);

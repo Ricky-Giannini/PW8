@@ -2,16 +2,20 @@
 % fluidi
 
 % Colonna 1: Temperatura [°C] | Colonna 2: Densità [kg/m^3]
-materiali.pb.rho = [400 10580; 480 10477];  %kg/m^3 cerchiamo una relazione migliore
-materiali.pb.mu = [400 2.23e-3; 480 1.88e-3]; % ""
-
+materiali.pb.rho = @(T) 11441 - 1.2795*(T+d2k);          % kg/m^3
+materiali.pb.mu  = @(T) 4.55e-4*exp(1069./(T+d2k));      % Pa*s
+materiali.pb.k   = @(T) 9.2 + 0.011*(T+d2k);             % W/m/K
+materiali.pb.cp  = @(T) 176.2 - 4.923e-2*(T+d2k) ...
+                      + 1.544e-5*(T+d2k).^2 ...
+                      - 1.524e6*(T+d2k).^(-2);           % J/kg/K
 %% CORE DATA
 core.thermal_power_MW = 300;
 core.coolant_mass_flow_kg_s = 25984;
 core.number_of_FAs = 171;
 core.pins_per_FA = 127;
-core.coolant_inlet_temperature_C = 400;
-core.coolant_outlet_temperature_C = 480;
+
+coolant.inlet_temperature_C = 400;
+coolant.outlet_temperature_C = 480;
 
 
 %% PIN DATA
