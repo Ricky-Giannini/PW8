@@ -23,3 +23,12 @@ coolant.h = coolant.Nu * materiali.pb.k(coolant.Tmean)/Deq;
 
 R.rhpb_l= 1/(coolant.h * 2*Pi);
 
+%% RESISTENZE CONDUTTIVE
+
+% Pareti T91
+R.T91_l = ...
+    log(steam_generator.outermost_tube.outer_radius_m/steam_generator.outermost_tube.inner_radius_m)/(2*pi*materiali.T91.k) + ...
+    log(steam_generator.outer_tube.outer_radius_m/steam_generator.outer_tube.inner_radius_m)/(2*pi*materiali.T91.k);
+
+% Intercapedine He
+R.He_l = log(steam_generator.outermost_tube.inner_radius_m/steam_generator.outer_tube.outer_radius_m)/(2*pi*materiali.He.k);

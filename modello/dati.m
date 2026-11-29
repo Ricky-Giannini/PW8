@@ -1,15 +1,3 @@
-%% materiali
-% fluidi
-
-materiali.pb.rho = @(T) 11441 - 1.2795*(T+d2k);          % kg/m^3
-materiali.pb.mu  = @(T) 4.55e-4*exp(1069./(T+d2k));      % Pa*s
-materiali.pb.k   = @(T) 9.2 + 0.011*(T+d2k);             % W/m/K
-materiali.pb.cp  = @(T) 176.2 - 4.923e-2*(T+d2k) ...
-                      + 1.544e-5*(T+d2k).^2 ...
-                      - 1.524e6*(T+d2k).^(-2);           % J/kg/K
-
-
-
 %% CORE DATA
 core.thermal_power_MW = 300;
 core.coolant_mass_flow_kg_s = 25984;
@@ -85,6 +73,22 @@ steam_generator.outermost_tube.inner_radius_m = ...
 %% p/D
 steam_generator.p_D = 1.4182;
 steam_generator.p = steam_generator.p_D * steam_generator.outermost_tube.external_diameter_m;
+
+
+%% materiali
+
+materiali.pb.rho = @(T) 11441 - 1.2795*(T+d2k);          % kg/m^3
+materiali.pb.mu  = @(T) 4.55e-4*exp(1069./(T+d2k));      % Pa*s
+materiali.pb.k   = @(T) 9.2 + 0.011*(T+d2k);             % W/m/K
+materiali.pb.cp  = @(T) 176.2 - 4.923e-2*(T+d2k) ...
+                      + 1.544e-5*(T+d2k).^2 ...
+                      - 1.524e6*(T+d2k).^(-2);           % J/kg/K
+
+materiali.T91.k = 26.5;  %[W/(m K)]
+
+materiali.He.k = 0.28; %[W/(m K)]
+
+
 
 %%tabella acqua
 Tabella_H20= readtable ('proprietà termodinamiche acqua 2.0.xls', VariableNamingRule='preserve');
