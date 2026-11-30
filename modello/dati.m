@@ -86,7 +86,7 @@ materiali.pb.cp  = @(T) 176.2 - 4.923e-2*(T+d2k) ...
 
 materiali.T91.k = 26.5;  %[W/(m K)]
 
-materiali.He.k = 0.28; %[W/(m K)]
+materiali.He.k = 0.28*35; %[W/(m K)]
 
 
 
@@ -144,6 +144,7 @@ H2O.sub.pp.rho = pchip(H2O.sub.T,H2O.sub.rho);
 H2O.sub.pp.mu  = pchip(H2O.sub.T,H2O.sub.mu);
 H2O.sub.pp.cp  = pchip(H2O.sub.T,H2O.sub.cp);
 H2O.sub.pp.JouleTh = pchip(H2O.sub.T,H2O.sub.JouleTh);
+H2O.sub.pp.T_from_h = pchip(H2O.sub.h,H2O.sub.T);
 
 % bifase - lineare
 %% PROPRIETA' IN FUNZIONE DEL TITOLO
@@ -164,5 +165,7 @@ H2O.sur.pp.rho = pchip(H2O.sur.T,H2O.sur.rho);
 H2O.sur.pp.mu  = pchip(H2O.sur.T,H2O.sur.mu);
 H2O.sur.pp.cp  = pchip(H2O.sur.T,H2O.sur.cp);
 H2O.sur.pp.JouleTh = pchip(H2O.sur.T,H2O.sur.JouleTh);
+H2O.sur.pp.T_from_h = pchip(H2O.sur.h,H2O.sur.T);
+
 
 
