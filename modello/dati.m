@@ -23,7 +23,7 @@ pin.height_m = 0.6;
 
 
 %% STEAM GENERATOR DATA
-steam_generator.power_MW = 37.5;
+steam_generator.power_MW = core.thermal_power_MW/8;
 steam_generator.feedwater_inlet_temperature_C = 335;
 steam_generator.feedwater_outlet_temperature_C = 450;
 steam_generator.pressure_bar = 180;

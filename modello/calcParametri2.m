@@ -106,7 +106,7 @@ D_eq_Shah = 4*A_o/P_heat_s;
 %% CICLO ITERATIVO SULLA LUNGHEZZA
 
 L = 1;          % Lunghezza iniziale [m]
-dL = 0.1;       % Incremento di ricerca [m]
+dL = 0.01;       % Incremento di ricerca [m]
 L_max = 30;     % Lunghezza massima di ricerca [m]
 
 % Parametri passati alle funzioni locali
@@ -306,6 +306,7 @@ function W_calc = SG_power_at_L(L,p)
 
     W_calc = p.Nt*integral(q_calc,0,L);
 end
+
 
 
 function q = SG_qcalc_point(z,L,p,h_s_L,T_pb_L,q_flux0)
