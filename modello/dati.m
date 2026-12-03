@@ -1,3 +1,6 @@
+%%parametro pressione 
+P=180;
+
 %% CORE DATA
 core.thermal_power_MW = 300;
 core.coolant_mass_flow_kg_s = 25984;
@@ -91,7 +94,8 @@ materiali.He.k = 0.28*35; %[W/(m K)]
 
 
 %%tabella acqua
-Tabella_H20= readtable ('proprietà termodinamiche acqua 2.0.xls', VariableNamingRule='preserve');
+tabella= "../tabelle_H20/tabella"+ P + ".xlsx";
+Tabella_H20= readtable (tabella, VariableNamingRule='preserve');
 
 %% INTERPOLAZIONE PROPRIETA' ACQUA A 180 bar
 
