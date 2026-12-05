@@ -10,9 +10,9 @@ mu_Pb  = @(T) 4.55e-4 .* exp(1069 ./ T);       % [Pa*s]
 
 rho_in  = rho_Pb(T_in);         % [kg/m^3]
 rho_out = rho_Pb(T_out);        % [kg/m^3]
-rho_m   = rho_Pb(T_m);          % [kg/m^3]
-mu_m    = mu_Pb(T_m);           % [Pa*s]
-g       = 9.81;                 % [m/s^2]
+rho_m  = rho_Pb(T_m);          % [kg/m^3]
+mu_m  = mu_Pb(T_m);           % [Pa*s]
+g = 9.81;                 % [m/s^2]
 
 F_tot = 25984;                  % [kg/s]
 
@@ -84,11 +84,11 @@ f_SG = Cf1T_SG / (4 * Re_SG^0.18);
 dP_SG_dist = L_SG * 2 * f_SG * (F_SG^2) / (rho_m * D_eq_SG * Omega_tot_SG^2);
 
 % Perdite concentrate nello SG (imbocco sporgente + sbocco + griglie)
-K_in_SG      = 0.78;
-K_out_SG     = 1.0;
+K_in_SG = 0.78;
+K_out_SG = 1.0;
 K_griglie_SG = Cv_griglia * (eps_griglia^2) * N_G_SG;
-K_SG_tot     = K_in_SG + K_out_SG + K_griglie_SG;
-dP_SG_conc   = K_SG_tot * (rho_m * v_SG^2 / 2);
+K_SG_tot = K_in_SG + K_out_SG + K_griglie_SG;
+dP_SG_conc = K_SG_tot * (rho_m * v_SG^2 / 2);
 
 dP_SG = dP_SG_dist + dP_SG_conc;
 
@@ -108,7 +108,7 @@ colebrook = @(Re, lambda, D) fzero(@(f) 1./sqrt(f) + 2*log10((lambda./D)/3.7 + 2
 % Casi Deq diversi: [1] Senza albero (Dh = 0.50 m), [2] Con albero (Dh = 0.39 m)
 % Casi rugosità diversa: [1] Acciaio comm. (0.045 mm), [2] Acciaio inox (0.015 mm)
 
-lambda_vec  = [0.045e-3, 0.015e-3];
+lambda_vec = [0.045e-3, 0.015e-3];
 nomi_mat = {'Acciaio Comm. (0.045 mm)', 'Acciaio Inox  (0.015 mm)'};
 nomi_geo = {'Senza albero (Dh = 0.50 m)', 'Con albero   (Dh = 0.39 m)'};
 
