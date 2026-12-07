@@ -94,7 +94,7 @@ materiali.He.k = 0.28*35; %[W/(m K)]
 
 
 %%tabella acqua
-tabella= "../tabelle_H20/tabella"+ P + ".xlsx";
+tabella= "modello/tabelle_H20/tabella_"+ string(P) + ".xlsx";
 Tabella_H20= readtable (tabella, VariableNamingRule='preserve');
 
 %% INTERPOLAZIONE PROPRIETA' ACQUA A 180 bar
