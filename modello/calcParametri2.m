@@ -106,7 +106,7 @@ D_eq_Shah = 4*A_o/P_heat_s;
 %% CICLO ITERATIVO SULLA LUNGHEZZA
 
 L = 1;          % Lunghezza iniziale [m]
-dL = 0.01;       % Incremento di ricerca [m]
+dL = 0.1;       % Incremento di ricerca [m]
 L_max = 30;     % Lunghezza massima di ricerca [m]
 
 % Parametri passati alle funzioni locali
@@ -163,6 +163,52 @@ else
     end
 end
 
+
+%% PROFILI DI TEMPERATURA LUNGO z
+
+if exist('L_solution','var')
+
+    % Discretizzazione della lunghezza
+    z_plot = linspace(0,L_solution,300);
+
+    % Flusso termico uniforme per tubo
+    q0 = p.W_pb/(p.Nt*L_solution);
+
+    % Profilo di entalpia dell'acqua [kJ/kg]
+    h_s_L = @(z) p.h_s_in + ...
+        p.Nt*q0.*z/(p.m_s*1e3);
+
+    % Profilo di temperatura del piombo [°C]
+    ode_pb = @(z,T) p.Nt*q0./ ...
+        (p.m_pb*p.cp_pb(T));
+
+    sol_pb = ode45(ode_pb,[0 L_solution],p.T_pb_out);
+    T_pb_z = deval(sol_pb,z_plot);
+
+    % Profilo di temperatura dell'acqua/vapore [°C]
+    T_H2O_z = zeros(size(z_plot));
+
+    for i = 1:length(z_plot)
+        state = H2O_state(h_s_L(z_plot(i)),p.H2O);
+        T_H2O_z(i) = state.Temperatura;
+    end
+
+    % Grafico
+    figure;
+    plot(z_plot,T_pb_z,'r-','LineWidth',2);
+    hold on;
+    plot(z_plot,T_H2O_z,'b-','LineWidth',2);
+
+    grid on;
+    xlabel('Coordinata assiale z [m]');
+    ylabel('Temperatura [°C]');
+    title('Profili di temperatura nel generatore di vapore');
+    legend('Piombo','Acqua / vapore','Location','best');
+
+    xlim([0 L_solution]);
+    hold off;
+
+end
 
 %% FUNZIONI LOCALI
 
