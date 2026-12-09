@@ -55,7 +55,7 @@ m_pb = steam_generator.coolant_mass_flow_kg_s;
 T_pb_in  = coolant.outlet_temperature_C;
 T_pb_out = coolant.inlet_temperature_C;
 
-% Variazione di entalpia del piombo [J/kg]
+% Variazione di Enthalpy del piombo [J/kg]
 delta_h_pb = integral(@(T) materiali.pb.cp(T),T_pb_out,T_pb_in);
 
 % Potenza ceduta dal piombo [W]
@@ -74,8 +74,8 @@ cp_pb_mean = delta_h_pb/(T_pb_in-T_pb_out);
 fprintf('\n--- BILANCIO ENERGETICO ---\n');
 fprintf('Portata Pb = %.3f kg/s\n',m_pb);
 fprintf('Potenza Pb = %.3f MW\n',W_pb/1e6);
-fprintf('Entalpia H2O ingresso = %.3f kJ/kg\n',h_s_in);
-fprintf('Entalpia H2O uscita = %.3f kJ/kg\n',h_s_out);
+fprintf('Enthalpy H2O ingresso = %.3f kJ/kg\n',h_s_in);
+fprintf('Enthalpy H2O uscita = %.3f kJ/kg\n',h_s_out);
 fprintf('Portata H2O = %.3f kg/s\n',m_s);
 fprintf('Cp medio Pb = %.3f J/(kg K)\n',cp_pb_mean);
 
@@ -164,7 +164,7 @@ else
 end
 
 
-%% PROFILI DI TEMPERATURA LUNGO z
+%% PROFILI DI Temperature LUNGO z
 
 if exist('L_solution','var')
 
@@ -174,23 +174,23 @@ if exist('L_solution','var')
     % Flusso termico uniforme per tubo
     q0 = p.W_pb/(p.Nt*L_solution);
 
-    % Profilo di entalpia dell'acqua [kJ/kg]
+    % Profilo di Enthalpy dell'acqua [kJ/kg]
     h_s_L = @(z) p.h_s_in + ...
         p.Nt*q0.*z/(p.m_s*1e3);
 
-    % Profilo di temperatura del piombo [°C]
+    % Profilo di Temperature del piombo [°C]
     ode_pb = @(z,T) p.Nt*q0./ ...
         (p.m_pb*p.cp_pb(T));
 
     sol_pb = ode45(ode_pb,[0 L_solution],p.T_pb_out);
     T_pb_z = deval(sol_pb,z_plot);
 
-    % Profilo di temperatura dell'acqua/vapore [°C]
+    % Profilo di Temperature dell'acqua/vapore [°C]
     T_H2O_z = zeros(size(z_plot));
 
     for i = 1:length(z_plot)
         state = H2O_state(h_s_L(z_plot(i)),p.H2O);
-        T_H2O_z(i) = state.Temperatura;
+        T_H2O_z(i) = state.Temperature;
     end
 
     % Grafico
@@ -201,8 +201,8 @@ if exist('L_solution','var')
 
     grid on;
     xlabel('Coordinata assiale z [m]');
-    ylabel('Temperatura [°C]');
-    title('Profili di temperatura nel generatore di vapore');
+    ylabel('Temperature [°C]');
+    title('Profili di Temperature nel generatore di vapore');
     legend('Piombo','Acqua / vapore','Location','best');
 
     xlim([0 L_solution]);
@@ -215,38 +215,38 @@ end
 function state = H2O_state(h,H2O)
     % Restituisce le proprieta' locali dell'acqua/vapore.
     % I nomi delle proprieta' in state seguono quelli della tabella:
-    % Temperatura, Densit, viscosit, Cp e JouleTh.
+    % Temperature, Density, Viscosity, Cp e k.
 
     if h < H2O.bifase.hf
         % Liquido sottoraffreddato
         state.region = "subcooled";
-        state.Temperatura = ppval(H2O.sub.pp.T_from_h,h);
-        state.Densit = ppval(H2O.sub.pp.rho,state.Temperatura);
-        state.viscosit = ppval(H2O.sub.pp.mu,state.Temperatura);
-        state.Cp = ppval(H2O.sub.pp.cp,state.Temperatura);
-        state.JouleTh = ppval(H2O.sub.pp.JouleTh,state.Temperatura);
+        state.Temperature = ppval(H2O.sub.pp.T_from_h,h);
+        state.Density = ppval(H2O.sub.pp.rho,state.Temperature);
+        state.Viscosity = ppval(H2O.sub.pp.mu,state.Temperature);
+        state.Cp = ppval(H2O.sub.pp.cp,state.Temperature);
+        state.k = ppval(H2O.sub.pp.k,state.Temperature);
 
     elseif h <= H2O.bifase.hg
         % Regione bifase
         state.region = "bifase";
         state.x = H2O.bifase.x_from_h(h);
-        state.Temperatura = H2O.bifase.Tsat;
+        state.Temperature = H2O.bifase.Tsat;
 
-        % Densita' omogenea senza slip
-        state.Densit = 1/((1-state.x)/H2O.bifase.rhof + ...
+        % Densitya' omogenea senza slip
+        state.Density = 1/((1-state.x)/H2O.bifase.rhof + ...
                           state.x/H2O.bifase.rhog);
-        state.viscosit = ppval(H2O.bifase.pp.mu,state.x);
+        state.Viscosity = ppval(H2O.bifase.pp.mu,state.x);
         state.Cp = ppval(H2O.bifase.pp.cp,state.x);
-        state.JouleTh = ppval(H2O.bifase.pp.JouleTh,state.x);
+        state.k = ppval(H2O.bifase.pp.k,state.x);
 
     else
         % Vapore surriscaldato
         state.region = "superheated";
-        state.Temperatura = ppval(H2O.sur.pp.T_from_h,h);
-        state.Densit = ppval(H2O.sur.pp.rho,state.Temperatura);
-        state.viscosit = ppval(H2O.sur.pp.mu,state.Temperatura);
-        state.Cp = ppval(H2O.sur.pp.cp,state.Temperatura);
-        state.JouleTh = ppval(H2O.sur.pp.JouleTh,state.Temperatura);
+        state.Temperature = ppval(H2O.sur.pp.T_from_h,h);
+        state.Density = ppval(H2O.sur.pp.rho,state.Temperature);
+        state.Viscosity = ppval(H2O.sur.pp.mu,state.Temperature);
+        state.Cp = ppval(H2O.sur.pp.cp,state.Temperature);
+        state.k = ppval(H2O.sur.pp.k,state.Temperature);
     end
 end
 
@@ -255,8 +255,8 @@ function [h_conv,Re,Pr,Nu] = H2O_htc_monofase(state,G_s,Deq_s,a,L)
     % Correlazione monofase per l'intercapedine anulare.
 
     Cp_SI = state.Cp*1000;
-    Re = G_s*Deq_s/state.viscosit;
-    Pr = state.viscosit*Cp_SI/state.JouleTh;
+    Re = G_s*Deq_s/state.Viscosity;
+    Pr = state.Viscosity*Cp_SI/state.k;
 
     Re_star = Re*((1+a^2)*log(a)+(1-a^2))/ ...
               ((1-a)^2*log(a));
@@ -269,7 +269,7 @@ function [h_conv,Re,Pr,Nu] = H2O_htc_monofase(state,G_s,Deq_s,a,L)
          (phi+12.7*sqrt(f_ann/8)*(Pr^(2/3)-1))* ...
          (1+(Deq_s/L)^(2/3))*F_ann*K;
 
-    h_conv = Nu*state.JouleTh/Deq_s;
+    h_conv = Nu*state.k/Deq_s;
 end
 
 
@@ -283,16 +283,16 @@ function [h_tp,Bo,Co] = H2O_htc_Shah(state,G_s,D_eq,q_flux,H2O)
     rho_v = H2O.bifase.rhog;
     mu_l = H2O.bifase.muf;
     Cp_l = H2O.bifase.cpf*1000;
-    JouleTh_l = H2O.bifase.JouleThf;
+    k_l = H2O.bifase.kf;
     h_fg = H2O.bifase.hfg*1000;
 
     if x <= 0 || x >= 1
         error('Shah: il titolo deve essere compreso tra 0 e 1.');
     end
 
-    Pr_l = mu_l*Cp_l/JouleTh_l;
+    Pr_l = mu_l*Cp_l/k_l;
     Re_l = G_s*(1-x)*D_eq/mu_l;
-    h_l = 0.023*Re_l^0.8*Pr_l^0.4*JouleTh_l/D_eq;
+    h_l = 0.023*Re_l^0.8*Pr_l^0.4*k_l/D_eq;
 
     Bo = q_flux/(G_s*h_fg);
     Co = ((1-x)/x)^0.8*sqrt(rho_v/rho_l);
@@ -335,10 +335,10 @@ function W_calc = SG_power_at_L(L,p)
 
     q0 = p.W_pb/(p.Nt*L);
 
-    % Profilo di entalpia del secondario [kJ/kg]
+    % Profilo di Enthalpy del secondario [kJ/kg]
     h_s_L = @(z) p.h_s_in + p.Nt*q0.*z/(p.m_s*1e3);
 
-    % Profilo di temperatura del piombo [°C]
+    % Profilo di Temperature del piombo [°C]
     ode_pb = @(z,T) p.Nt*q0./(p.m_pb*p.cp_pb(T));
     sol_pb = ode45(ode_pb,[0 L],p.T_pb_out);
     T_pb_L = @(z) deval(sol_pb,z);
@@ -359,7 +359,7 @@ function q = SG_qcalc_point(z,L,p,h_s_L,T_pb_L,q_flux0)
     % Stato locale del secondario
     state = H2O_state(h_s_L(z),p.H2O);
 
-    % Temperatura locale del piombo
+    % Temperature locale del piombo
     Tpb_local = T_pb_L(z);
 
     % Coefficiente convettivo lato acqua/vapore
@@ -377,6 +377,6 @@ function q = SG_qcalc_point(z,L,p,h_s_L,T_pb_L,q_flux0)
     R_tot_l = p.R.rhpb_l + p.R.T91_l + p.R.He_l + R_H2O_l;
 
     % Calore scambiato per unita' di lunghezza [W/m per tubo]
-    DeltaT_local = Tpb_local-state.Temperatura;
+    DeltaT_local = Tpb_local-state.Temperature;
     q = DeltaT_local/R_tot_l;
 end
