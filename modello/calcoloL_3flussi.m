@@ -2,7 +2,7 @@ d2k=273.15;
 dati;
 
 %materiale isolante
-k_iso=0.25;
+k_iso=0.05;
 
 % Area di passaggio lato piombo e perimetro di scambio
 Om = sqrt(3)/4*steam_generator.p^2 -(pi/2)*steam_generator.outermost_tube.outer_radius_m^2;
@@ -13,7 +13,7 @@ Deq = 4*Om/Pi;
 % Portata di piombo nel singolo generatore di vapore
 m_pb = steam_generator.coolant_mass_flow_kg_s;
 
-% Temperature del piombo nel generatore di vapore
+% Temperatura del piombo nel generatore di vapore
 T_pb_in  = coolant.outlet_temperature_C;
 T_pb_out = coolant.inlet_temperature_C;
 
@@ -24,13 +24,13 @@ delta_h_pb = integral(@(T) materiali.pb.cp(T),T_pb_out,T_pb_in);
 W_pb = m_pb*delta_h_pb;
 
 % Entalpie del secondario [kJ/kg]
-h_s_in  = H2O.sub.h(1);
-h_s_out = H2O.sur.h(end);
+ind1=find(Tabella_H20.Temperatura==T_H20_in1);
+ind2=find(Tabella_H20.Temperatura==T_H20_in2);
+h1=Tabella_H20.entalpia(ind1);
+h2=Tabella_H20.entalpia(ind2);
 
 % Portata acqua [kg/s]
-m_s = W_pb/((h_s_out-h_s_in)*1e3);
-
-
+m_s = W_pb/((h1-h2)*1e3);
 %resistenze tra piombo e acqua ascendente per 0.5 cm di tubo
 R_T91_1=log(steam_generator.outermost_tube.outer_radius_m/steam_generator.outermost_tube.inner_radius_m)/(2*pi*materiali.T91.k*0.005); 
 R_T91_2=log(steam_generator.outer_tube.outer_radius_m/steam_generator.outer_tube.inner_radius_m)/(2*pi*materiali.T91.k*0.005);
@@ -74,13 +74,15 @@ T_H20_in2=335;
 T_pb=T_pb_in;
 T_H201=T_H20_in1;
 T_H202=T_H20_in2;
-ind1=find(Tabella_H20.Temperature==T_H20_in1);
-ind2=find(Tabella_H20.Temperature==T_H20_in2);
-h1=Tabella_H20.Enthalpy(ind1);
-h2=Tabella_H20.Enthalpy(ind2);
 tries=0;
 Q_flux=100;
 stop=0;
+
+%per stampa
+z_vec      = L;       % [m] parte da 0
+T_pb_vec   = T_pb;    % [°C] temperatura piombo
+T_H201_vec = T_H201;  % [°C] temperatura anulo (riser)
+T_H202_vec = T_H202;  % [°C] temperatura downcomer
 
 while Q<=37.5*10^6
 
@@ -126,7 +128,7 @@ Rtot2=R_T91_3+R_T91_4+R_iso+1/(h_conv1*perimetro_3)+1/(h_conv2*perimetro_4);
 Q2=(T_H201-T_H202)/Rtot2;
 if Q2<0
     fprintf("errore calore 2 negativo")
-    return
+    %return
 end
 
 T_pb=(-Q1*steam_generator.Nt)/(m_pb*materiali.pb.cp(T_pb))+T_pb;
@@ -140,13 +142,20 @@ tries=0;
 L=L+0.005;
 toll=100;
 stop=0;
+
+%per stampa
+
+    z_vec(end+1)      = L;
+    T_pb_vec(end+1)   = T_pb;
+    T_H201_vec(end+1) = T_H201;
+    T_H202_vec(end+1) = T_H202;
 end
 fprintf('L = %.3f m | T_pb_out_calc = %.2f °C | h1_end = %.1f kJ/kg | h2_end = %.1f kJ/kg\n', L, T_pb, h1, h2);
 
 function state = H2O_state(T, H2O, h)
     % Restituisce le proprieta' locali dell'acqua/vapore.
     % I nomi delle proprieta' in state seguono quelli della tabella:
-    % Temperatura, Densit, viscosit, Cp e JouleTh.
+    % Temperatura, Densit, viscosit, Cp e k.
 
     has_h = (nargin >= 3) && ~isempty(h);
     Tsat  = H2O.bifase.Tsat;
@@ -166,7 +175,7 @@ function state = H2O_state(T, H2O, h)
         state.Densit      = 1 / ((1 - state.x) / H2O.bifase.rhof + state.x / H2O.bifase.rhog);
         state.viscosit    = ppval(H2O.bifase.pp.mu, state.x);
         state.Cp          = ppval(H2O.bifase.pp.cp, state.x);
-        state.JouleTh     = ppval(H2O.bifase.pp.JouleTh, state.x);
+        state.k     = ppval(H2O.bifase.pp.k, state.x);
 
     elseif (~has_h && T < Tsat) || (has_h && h < h_f)
         % Liquido sottoraffreddato
@@ -175,7 +184,7 @@ function state = H2O_state(T, H2O, h)
         state.Densit      = ppval(H2O.sub.pp.rho, T);
         state.viscosit    = ppval(H2O.sub.pp.mu, T);
         state.Cp          = ppval(H2O.sub.pp.cp, T);
-        state.JouleTh     = ppval(H2O.sub.pp.JouleTh, T);
+        state.k     = ppval(H2O.sub.pp.k, T);
 
     else
         % Vapore surriscaldato
@@ -184,7 +193,7 @@ function state = H2O_state(T, H2O, h)
         state.Densit      = ppval(H2O.sur.pp.rho, T);
         state.viscosit    = ppval(H2O.sur.pp.mu, T);
         state.Cp          = ppval(H2O.sur.pp.cp, T);
-        state.JouleTh     = ppval(H2O.sur.pp.JouleTh, T);
+        state.k     = ppval(H2O.sur.pp.k, T);
     end
 end
 
@@ -193,7 +202,7 @@ function [h_conv] = H2O_htc_monofase(state,G_s,Deq_s,a)
 
     Cp_SI = state.Cp*1000;
     Re = G_s*Deq_s/state.viscosit;
-    Pr = state.viscosit*Cp_SI/state.JouleTh;
+    Pr = state.viscosit*Cp_SI/state.k;
 
     Re_star = Re*((1+a^2)*log(a)+(1-a^2))/((1-a)^2*log(a));
     f_ann = (1.8*log10(Re_star)-1.5)^(-2);
@@ -203,7 +212,7 @@ function [h_conv] = H2O_htc_monofase(state,G_s,Deq_s,a)
 
     Nu = ((f_ann/8)*Re*Pr)/(phi+12.7*sqrt(f_ann/8)*(Pr^(2/3)-1))*F_ann*K;
 
-    h_conv = Nu*state.JouleTh/Deq_s;
+    h_conv = Nu*state.k/Deq_s;
 end
 
 
@@ -217,16 +226,16 @@ function [h_tp] = H2O_htc_Shah(state,G_s,D_eq,q_flux,H2O)
     rho_v = H2O.bifase.rhog;
     mu_l = H2O.bifase.muf;
     Cp_l = H2O.bifase.cpf*1000;
-    JouleTh_l = H2O.bifase.JouleThf;
+    kg_l = H2O.bifase.kg;
     h_fg = H2O.bifase.hfg*1000;
 
     if x <= 0 || x >= 1
         error('Shah: il titolo deve essere compreso tra 0 e 1.');
     end
 
-    Pr_l = mu_l*Cp_l/JouleTh_l;
+    Pr_l = mu_l*Cp_l/kg_l;
     Re_l = G_s*(1-x)*D_eq/mu_l;
-    h_l = 0.023*Re_l^0.8*Pr_l^0.4*JouleTh_l/D_eq;
+    h_l = 0.023*Re_l^0.8*Pr_l^0.4*kg_l/D_eq;
 
     Bo = q_flux/(G_s*h_fg);
     Co = ((1-x)/x)^0.8*sqrt(rho_v/rho_l);
@@ -265,10 +274,10 @@ end
 
 function [h_int] = h_interno(state,G_i,Deq_i)
     Re = G_i*Deq_i/state.viscosit;
-    Pr = state.viscosit*state.Cp*1000 /state.JouleTh;
+    Pr = state.viscosit*state.Cp*1000 /state.k;
 
     Nu=0.023*Re^0.8*Pr^0.4;
-    h_int=Nu*state.JouleTh/Deq_i;
+    h_int=Nu*state.k/Deq_i;
 end
 
 function h_conv=calcpb(T, m_pb, Om_tot, materiali, steam_generator)
