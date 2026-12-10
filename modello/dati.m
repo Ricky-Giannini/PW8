@@ -155,7 +155,7 @@ H2O.sub.pp.T_from_h = pchip(H2O.sub.h,H2O.sub.T);
 % Titolo in funzione dell'entalpia
 H2O.bifase.x_from_h = @(h)(h-H2O.bifase.hf)./H2O.bifase.hfg;
 
-H2O.biEnthalpyfase.x = [0 1];
+H2O.bifase.x = [0 1];
 
 H2O.bifase.pp.h = pchip(H2O.bifase.x, [H2O.bifase.hf H2O.bifase.hg]);
 H2O.bifase.pp.mu = pchip(H2O.bifase.x, [H2O.bifase.muf H2O.bifase.mug]);

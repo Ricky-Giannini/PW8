@@ -233,8 +233,7 @@ function state = H2O_state(h,H2O)
         state.Temperature = H2O.bifase.Tsat;
 
         % Densitya' omogenea senza slip
-        state.Density = 1/((1-state.x)/H2O.bifase.rhof + ...
-                          state.x/H2O.bifase.rhog);
+        state.Density = 1/((1-state.x)/H2O.bifase.rhof + state.x/H2O.bifase.rhog);
         state.Viscosity = ppval(H2O.bifase.pp.mu,state.x);
         state.Cp = ppval(H2O.bifase.pp.cp,state.x);
         state.k = ppval(H2O.bifase.pp.k,state.x);
