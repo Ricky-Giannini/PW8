@@ -24,6 +24,8 @@ delta_h_pb = integral(@(T) materiali.pb.cp(T),T_pb_out,T_pb_in);
 W_pb = m_pb*delta_h_pb;
 
 % Entalpie del secondario [kJ/kg]
+T_H20_in1=450;
+T_H20_in2=335;
 ind1=find(Tabella_H20.Temperatura==T_H20_in1);
 ind2=find(Tabella_H20.Temperatura==T_H20_in2);
 h1=Tabella_H20.entalpia(ind1);
@@ -69,8 +71,7 @@ h_g = H2O.sur.h(1);
 L=0;
 Q=0;
 T_pb_in;
-T_H20_in1=450;
-T_H20_in2=335;
+
 T_pb=T_pb_in;
 T_H201=T_H20_in1;
 T_H202=T_H20_in2;
