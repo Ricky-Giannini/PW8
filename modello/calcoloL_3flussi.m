@@ -1,5 +1,5 @@
 d2k=273.15;
-dati;
+%dati;
 
 %materiale isolante
 k_iso=0.05;
