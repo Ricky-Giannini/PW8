@@ -26,12 +26,10 @@ W_pb = m_pb*delta_h_pb;
 % Entalpie del secondario [kJ/kg]
 T_H20_in1=450;
 T_H20_in2=335;
-%ind1=find(Tabella_H20.Temperatura==T_H20_in1);
-%ind2=find(Tabella_H20.Temperatura==T_H20_in2);
-%h1=Tabella_H20.entalpia(ind1);
-%h2=Tabella_H20.entalpia(ind2);
-h1 = ppval(H2O.sur.pp.h, T_H20_in1);
-h2 = ppval(H2O.sub.pp.h, T_H20_in2);
+ind1=find(Tabella_H20.Temperatura==T_H20_in1);
+ind2=find(Tabella_H20.Temperatura==T_H20_in2);
+h1=Tabella_H20.entalpia(ind1);
+h2=Tabella_H20.entalpia(ind2);
 
 % Portata acqua [kg/s]
 m_s = W_pb/((h1-h2)*1e3);
@@ -73,7 +71,6 @@ h_g = H2O.sur.h(1);
 L=0;
 Q=0;
 T_pb_in;
-
 T_pb=T_pb_in;
 T_H201=T_H20_in1;
 T_H202=T_H20_in2;
@@ -101,7 +98,7 @@ toll=100;
 
 
 
-h_conv0=calcpb(T_pb, m_pb, Om_tot, Deq, materiali, steam_generator); %ho aggiunto Deq
+h_conv0=calcpb(T_pb, m_pb, Om_tot, materiali, steam_generator);
 
 if h_f<h1 && h1<h_g
     while toll>0.05 && tries<50
@@ -128,13 +125,8 @@ end
 Rtot1=R_T91_1+R_T91_2+R_He+1/(h_conv0*perimetro_1)+1/(h_conv1*perimetro_2);
 Q1=(T_pb-T_H201)/Rtot1;
 if Q1<=0
-    %fprintf("errore calore 1 negativo")
-    %return
-    fprintf('\n--- ERRORE Q1 NEGATIVO ---\n');
-    fprintf('Quota L = %.3f m | Potenza Q = %.2f MW\n', L, Q/1e6);
-    fprintf('T_pb = %.2f °C | T_H201 (riser) = %.2f °C | T_H202 (downcomer) = %.2f °C\n', T_pb, T_H201, T_H202);
+    fprintf("errore calore 1 negativo")
     return
-
 end
 Q_flux=Q1;
 Q=Q+Q1*steam_generator.Nt;
@@ -145,28 +137,13 @@ if Q2<0
     %return
 end
 
-%T_pb=(-Q1*steam_generator.Nt)/(m_pb*materiali.pb.cp(T_pb))+T_pb;
-%if stop==0
-%5T_H201=(-Q1*steam_generator.Nt+Q2*steam_generator.Nt)/(m_s*state1.Cp*1000)+T_H201;
-%end
-%T_H202=(Q2*steam_generator.Nt/(m_s*state2.Cp*1000))+T_H202;
-%h1=-(Q1-Q2)/1000*steam_generator.Nt/m_s+h1;
-%h2=(Q2)/1000*steam_generator.Nt/m_s+h2;
-
-T_pb = (-Q1*steam_generator.Nt)/(m_pb*materiali.pb.cp(T_pb)) + T_pb;
-h1   = -(Q1 - Q2)/1000 * steam_generator.Nt / m_s + h1;
-h2   =  (Q2)/1000 * steam_generator.Nt / m_s + h2;
-
-if h1 > H2O.sur.h(1)
-    T_H201 = ppval(H2O.sur.pp.T_from_h, h1);
-elseif h1 >= H2O.sub.h(end)
-    T_H201 = H2O.bifase.Tsat;
-else
-    T_H201 = ppval(H2O.sub.pp.T_from_h, h1);
+T_pb=(-Q1*steam_generator.Nt)/(m_pb*materiali.pb.cp(T_pb))+T_pb;
+if stop==0
+T_H201=(-Q1*steam_generator.Nt+Q2*steam_generator.Nt)/(m_s*state1.Cp*1000)+T_H201;
 end
-
-T_H202 = ppval(H2O.sub.pp.T_from_h, h2);
-
+T_H202=(Q2*steam_generator.Nt/(m_s*state2.Cp*1000))+T_H202;
+h1=-(Q1-Q2)/1000*steam_generator.Nt/m_s+h1;
+h2=(Q2)/1000*steam_generator.Nt/m_s+h2;
 tries=0;
 L=L+0.005;
 toll=100;
@@ -184,6 +161,7 @@ stop=0;
     q1_lin_vec(end+1)  = (Q1 / 0.005) / 1e3; % [kW/m] converto unità di misura per migliore lettura dei grafici
     q2_lin_vec(end+1)  = (Q2 / 0.005) / 1e3; % [kW/m]
     Q_cum_vec(end+1)   = Q / 1e6;            % [MW]
+    
 end
 fprintf('L = %.3f m | T_pb_out_calc = %.2f °C | h1_end = %.1f kJ/kg | h2_end = %.1f kJ/kg\n', L, T_pb, h1, h2);
 
@@ -315,13 +293,11 @@ function [h_int] = h_interno(state,G_i,Deq_i)
     h_int=Nu*state.k/Deq_i;
 end
 
-function h_conv=calcpb(T, m_pb, Om_tot, Deq,  materiali, steam_generator)  %ho aggiunto Deq
+function h_conv=calcpb(T, m_pb, Om_tot, materiali, steam_generator)
     V_pb=m_pb/(Om_tot*materiali.pb.rho(T));
-    Re=materiali.pb.rho(T)*V_pb*Deq/materiali.pb.mu(T); %sostituito con Deq
+    Re=materiali.pb.rho(T)*V_pb*(3.8819*10^-2)/materiali.pb.mu(T);
     Pr=materiali.pb.mu(T)*materiali.pb.cp(T)/materiali.pb.k(T);
     Pe =Re*Pr;
     Nu=7.55*steam_generator.p_D-20*steam_generator.p_D^-13+0.041*steam_generator.p_D^-2*Pe^(0.56+0.19*steam_generator.p_D);
-    h_conv=Nu*materiali.pb.k(T)/Deq; %sostituito con Deq
+    h_conv=Nu*materiali.pb.k(T)/(3.8819*10^-2);
 end
-
-
