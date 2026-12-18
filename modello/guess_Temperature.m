@@ -1,7 +1,7 @@
 d2k=273.15;
 dati;
 %PARAMETRI
-m_s=24.3391;
+m_s=20.3391;
 T_in_H20=335;
 
 %parametri pre simulazione
@@ -46,78 +46,96 @@ G_s = m_s_tube/A_o;
 %h per cambi fase
 h_f = H2O.sub.h(end);
 h_g = H2O.sur.h(1);
-
 T_pb_out_plot(1)=T_pb_out;
 T_pb_in_plot(1)=T_pb_in;
 T_H20_out_plot(1)=T_out_H20;
-L_tot=5.885;
-tentativi=0;
-err=100;
-tries=0;
 
-
-T_pb_Guess=T_pb_out_plot(end);
-
-while err>0.05  && tentativi<200
-    T_H20_Guess=T_in_H20;
+for test=1:40
     
-    ind1=find(Tabella_H20.Temperatura==T_H20_Guess);
-    h=Tabella_H20.entalpia(ind1);
-    T_pb_out_safe=T_pb_Guess;
-    for L=0:0.005:5.885
-        stop=0;
-        state1=H2O_state(T_H20_Guess, H2O, h);
-
-        h_conv0=calcpb(T_pb_Guess, m_pb, Om_tot, materiali, steam_generator);
+    tentativi=0;
+    err=100;
+    tries=0;
 
 
-        if h_f<h && h<h_g
-            while toll>0.05 && tries<50
-                stop=1;
-                q_flux = Q_flux / perimetro_2;
-                h_conv1=H2O_htc_Shah(state1,G_s,Deq_s,q_flux,H2O);
-                Rtot1=R_T91_1+R_T91_2+R_He+1/(h_conv0*perimetro_1)+1/(h_conv1*perimetro_2);
-                Q_new=(T_pb_Guess-T_H20_Guess)/Rtot1;
-                toll=abs(Q_flux-Q_new);
-                Q_flux=0.5*Q_new+0.5*Q_flux;
-                tries=tries+1;
+
+    T_pb_Guess=T_pb_out_plot(end);
+    
+    while err>0.005  && tentativi<200
+        T_H20_Guess=T_in_H20;
+        
+        ind1=find(Tabella_H20.Temperatura==T_H20_Guess);
+        h=Tabella_H20.entalpia(ind1);
+        T_pb_out_safe=T_pb_Guess;
+        for L=0:0.005:5.63
+            stop=0;
+            state1=H2O_state(T_H20_Guess, H2O, h);
+    
+            h_conv0=calcpb(T_pb_Guess, m_pb, Om_tot, materiali, steam_generator);
+    
+    
+            if h_f<h && h<h_g
+                while toll>0.05 && tries<50
+                    stop=1;
+                    q_flux = Q_flux / perimetro_2;
+                    h_conv1=H2O_htc_Shah(state1,G_s,Deq_s,q_flux,H2O);
+                    Rtot1=R_T91_1+R_T91_2+R_He+1/(h_conv0*perimetro_1)+1/(h_conv1*perimetro_2);
+                    Q_new=(T_pb_Guess-T_H20_Guess)/Rtot1;
+                    toll=abs(Q_flux-Q_new);
+                    Q_flux=0.5*Q_new+0.5*Q_flux;
+                    tries=tries+1;
+                end
+            else
+                    h_conv1=H2O_htc_monofase(state1,G_s,Deq_s,a);
+                    Rtot1=R_T91_1+R_T91_2+R_He+1/(h_conv0*perimetro_1)+1/(h_conv1*perimetro_2);
+                    Q_new=(T_pb_Guess-T_H20_Guess)/Rtot1;
+    
             end
-        else
-                h_conv1=H2O_htc_monofase(state1,G_s,Deq_s,a);
-                Rtot1=R_T91_1+R_T91_2+R_He+1/(h_conv0*perimetro_1)+1/(h_conv1*perimetro_2);
-                Q_new=(T_pb_Guess-T_H20_Guess)/Rtot1;
-
+            if Q_new<0
+                fprintf("errore Pb e acqua stessa temperatura")
+                return
+            end
+            T_pb_Guess=(Q_new*steam_generator.Nt)/(m_pb*materiali.pb.cp(T_pb_Guess))+T_pb_Guess;
+            if stop==0
+                T_H20_Guess=(Q_new*steam_generator.Nt)/(m_s*state1.Cp*1000)+T_H20_Guess;
+            end
+            
+            Q_flux=Q_new;
+            h=(Q_new)/1000*steam_generator.Nt/m_s+h;
+    
+            tries=0;
+            toll=100;
+            stop=0;
+            
+    
         end
-        if Q_new<0
-            fprintf("errore Pb e acqua stessa temperatura")
-            return
-        end
-        T_pb_Guess=(Q_new*steam_generator.Nt)/(m_pb*materiali.pb.cp(T_pb_Guess))+T_pb_Guess;
-        if stop==0
-            T_H20_Guess=(Q_new*steam_generator.Nt)/(m_s*state1.Cp*1000)+T_H20_Guess;
-        end
-        
-        Q_flux=Q_new;
-        h=(Q_new)/1000*steam_generator.Nt/m_s+h;
-
-        tries=0;
-        toll=100;
-        stop=0;
-        
-
+       T_pb_Guess;
+       err=abs(T_pb_Guess-T_pb_in_plot(end));
+       tentativi=tentativi+1;
+       T_pb_Guess=T_pb_out_safe-(1/4)*(T_pb_Guess-T_pb_in_plot(end));
+    
     end
-   T_pb_Guess
-   err=abs(T_pb_Guess-T_pb_in_plot(end));
-   tentativi=tentativi+1;
-   T_pb_Guess=T_pb_out_safe-(1/4)*(T_pb_Guess-T_pb_in_plot(end));
-
+    T_pb_out_plot(end+1)=T_pb_out_safe
+    T_H20_out_plot(end+1)=T_H20_Guess
+    
+    
+    
+    %riscaldamento piombo a passaggio core
+    
+    % Dati noti (assicurati che le unità siano coerenti, es. Q in W, m_dot in kg/s, cp in J/(kg*K))
+    delta_h_target = Q_core / (m_pb*8);
+    
+    % Funzione residuo: si annulla quando l'integrale eguaglia il delta_h richiesto
+    residuo = @(T_out) integral(@(T) materiali.pb.cp(T), T_pb_out_plot(end), T_out) - delta_h_target;
+    
+    % Stima iniziale (es. partendo da T_pb_in o da una temperatura attesa)
+    T_guess = T_pb_out_plot(end) + delta_h_target / materiali.pb.cp(T_pb_out_plot(end));
+    
+    % Risoluzione numerica
+    T_pb_in_plot(end+1) = fzero(residuo, T_guess)
 end
-T_pb_out_plot(end+1)=T_pb_out_safe
-T_H20_out_plot(end+1)=T_H20_Guess
 
 
 
-%riscaldamento piombo a passaggio core
 
 
 
