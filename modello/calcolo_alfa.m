@@ -1,0 +1,1 @@
+alfa = steam_generator.power_MW/(L * steam_generator.outermost_tube.external_diameter_m * steam_generator.Nt * pi *(T_pb_in-T_pb_out))
