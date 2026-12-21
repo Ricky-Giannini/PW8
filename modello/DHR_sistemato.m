@@ -2,7 +2,7 @@ clear all; clc; close all
 d2k = 273.15;
 
 %% Dati DHR
-Potenza_nom = 300;                  % [W] 
+Potenza_nom = 300e6;                % [W] 
 f_DHR = 0.05;                       % fattore potenza DHR
 Potenza_DHR = f_DHR * Potenza_nom;
 N_SG = 8;                           % numero di SG 
@@ -16,18 +16,19 @@ T_in = T_in_C  + d2k;           % [K]
 T_out = T_out_C + d2k;          % [K]
 T_m = (T_in + T_out) / 2;       % [K]
 
-delta_h_pb = integral(@(T) materiali.pb.cp(T), T_in, T_out);
+cp_Pb = @(T) 148.6 - 0.0118 .* T;           % [J/(kg K)], T in [K]
+delta_h_pb = integral(cp_Pb, T_in, T_out);
 F_tot = Potenza_DHR / delta_h_pb;
 
 
 rho_Pb = @(T) 11441 - 1.2795 .* T;        % [kg/m^3]
 mu_Pb  = @(T) 4.55e-4 .* exp(1069 ./ T);  % [Pa*s]
 
-rho_in  = rho_Pb(T_in);
+rho_in = rho_Pb(T_in); 
 rho_out = rho_Pb(T_out);
-rho_m   = rho_Pb(T_m);
-mu_m    = mu_Pb(T_m);
-g       = 9.81;
+rho_m = rho_Pb(T_m);
+mu_m = mu_Pb(T_m);
+g = 9.81;                       % [m/s^2]
 
 eps_griglia = 0.32;             % fattore di bloccaggio tesi gomez
 
