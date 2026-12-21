@@ -1,7 +1,7 @@
 d2k=273.15;
 dati;
 %PARAMETRI
-m_s=20.3391;
+m_s=24.3391;
 T_in_H20=335;
 
 %parametri pre simulazione

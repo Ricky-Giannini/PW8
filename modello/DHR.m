@@ -6,7 +6,7 @@ Tmax=500;
 Tmin=400;
 Potenza=0.05*37.5*8*10^6;
 T_in  = 673.15;       % [K]
-delta_T = 50;       % [K]
+delta_T = 40;       % [K]
 T_out=T_in+delta_T;
 T_m   = (2*T_in+delta_T)/2;       % [K]
 

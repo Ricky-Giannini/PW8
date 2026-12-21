@@ -8,7 +8,7 @@ hold off;
 
 grid on;
 xlim([0, z_vec(end)]);
-xlabel('Lunghezza assiale z [m]');
-ylabel('Temperatura [°C]');
-title('Andamento delle temperature lungo lo scambiatore a baionetta');
-legend('Piombo (T_{pb})', 'Acqua/Vapore Riser (T_{H2O,1})', 'Acqua Downcomer (T_{H2O,2})', 'Location', 'best');
+xlabel('z [m]');
+ylabel('Temperature [°C]');
+title('Temperature profile along the bayonet heat exchanger');
+legend('Lead (T_{pb})', 'Riser (T_{H2O,1})', 'Downcomer (T_{H2O,2})', 'Location', 'best');

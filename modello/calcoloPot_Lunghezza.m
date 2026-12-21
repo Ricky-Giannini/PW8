@@ -1,3 +1,7 @@
+clear
+clc
+
+
 %% INPUT
 frazioni_pot = linspace(0.06, 1.00, 94);  % 20 punti dal 6% al 100% della nominale
 

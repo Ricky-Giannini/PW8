@@ -239,7 +239,7 @@ function [h_tp] = H2O_htc_Shah(state,G_s,D_eq,q_flux,H2O)
     rho_v = H2O.bifase.rhog;
     mu_l = H2O.bifase.muf;
     Cp_l = H2O.bifase.cpf*1000;
-    kg_l = H2O.bifase.kg;
+    kg_l = H2O.bifase.kf;
     h_fg = H2O.bifase.hfg*1000;
 
     if x <= 0 || x >= 1

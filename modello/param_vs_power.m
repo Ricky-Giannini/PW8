@@ -66,6 +66,7 @@ T_pb_out_nom = coolant.inlet_temperature_C;    % solo riferimento nominale
 delta_h_nom = integral(@(T) materiali.pb.cp(T),T_pb_out_nom,T_pb_in);
 W_nom = m_pb*delta_h_nom;
 
+
 % Potenza di progetto
 if isempty(W_pb_input)
     W_pb = W_nom;
@@ -73,6 +74,7 @@ else
     W_pb = W_pb_input;
 end
 
+while W_pb < 
 % Temperatura di uscita del piombo che corrisponde a W_pb
 dh_target = W_pb/m_pb;
 f_T = @(T) integral(@(x) materiali.pb.cp(x),T,T_pb_in) - dh_target;

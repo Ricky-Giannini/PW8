@@ -2,7 +2,7 @@
 P=180;
 
 %% CORE DATA
-core.thermal_power_MW = 300;
+core.thermal_power_MW = 18;
 core.coolant_mass_flow_kg_s = 25984;
 core.number_of_FAs = 171;
 core.pins_per_FA = 127;
