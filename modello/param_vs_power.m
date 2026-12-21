@@ -66,6 +66,7 @@ T_pb_out_nom = coolant.inlet_temperature_C;    % solo riferimento nominale
 delta_h_nom = integral(@(T) materiali.pb.cp(T),T_pb_out_nom,T_pb_in);
 W_nom = m_pb*delta_h_nom;
 
+
 % Potenza di progetto
 if isempty(W_pb_input)
     W_pb = W_nom;
@@ -73,6 +74,7 @@ else
     W_pb = W_pb_input;
 end
 
+while W_pb < 
 % Temperatura di uscita del piombo che corrisponde a W_pb
 dh_target = W_pb/m_pb;
 f_T = @(T) integral(@(x) materiali.pb.cp(x),T,T_pb_in) - dh_target;
@@ -235,7 +237,7 @@ function state = H2O_state(h,H2O)
         state.Densit = ppval(H2O.sub.pp.rho,state.Temperatura);
         state.viscosit = ppval(H2O.sub.pp.mu,state.Temperatura);
         state.Cp = ppval(H2O.sub.pp.cp,state.Temperatura);
-        state.JouleTh = ppval(H2O.sub.pp.JouleTh,state.Temperatura);
+        state.k = ppval(H2O.sub.pp.k,state.Temperatura);
 
     elseif h <= H2O.bifase.hg
         % Regione bifase
@@ -248,7 +250,7 @@ function state = H2O_state(h,H2O)
                           state.x/H2O.bifase.rhog);
         state.viscosit = ppval(H2O.bifase.pp.mu,state.x);
         state.Cp = ppval(H2O.bifase.pp.cp,state.x);
-        state.JouleTh = ppval(H2O.bifase.pp.JouleTh,state.x);
+        state.k = ppval(H2O.bifase.pp.k,state.x);
 
     else
         % Vapore surriscaldato
@@ -257,7 +259,7 @@ function state = H2O_state(h,H2O)
         state.Densit = ppval(H2O.sur.pp.rho,state.Temperatura);
         state.viscosit = ppval(H2O.sur.pp.mu,state.Temperatura);
         state.Cp = ppval(H2O.sur.pp.cp,state.Temperatura);
-        state.JouleTh = ppval(H2O.sur.pp.JouleTh,state.Temperatura);
+        state.k = ppval(H2O.sur.pp.k,state.Temperatura);
     end
 end
 
@@ -267,7 +269,7 @@ function [h_conv,Re,Pr,Nu] = H2O_htc_monofase(state,G_s,Deq_s,a,L)
 
     Cp_SI = state.Cp*1000;
     Re = G_s*Deq_s/state.viscosit;
-    Pr = state.viscosit*Cp_SI/state.JouleTh;
+    Pr = state.viscosit*Cp_SI/state.k;
 
     Re_star = Re*((1+a^2)*log(a)+(1-a^2))/ ...
               ((1-a)^2*log(a));
@@ -280,7 +282,7 @@ function [h_conv,Re,Pr,Nu] = H2O_htc_monofase(state,G_s,Deq_s,a,L)
          (phi+12.7*sqrt(f_ann/8)*(Pr^(2/3)-1))* ...
          (1+(Deq_s/L)^(2/3))*F_ann*K;
 
-    h_conv = Nu*state.JouleTh/Deq_s;
+    h_conv = Nu*state.k/Deq_s;
 end
 
 
@@ -293,7 +295,7 @@ function [h_tp,Bo,Co] = H2O_htc_Shah(state,G_s,D_eq,q_flux,H2O)
     rho_v = H2O.bifase.rhog;
     mu_l = H2O.bifase.muf;
     Cp_l = H2O.bifase.cpf*1000;
-    JouleTh_l = H2O.bifase.JouleThf;
+    JouleTh_l = H2O.bifase.kf;
     h_fg = H2O.bifase.hfg*1000;
 
     if x <= 0 || x >= 1
