@@ -8,7 +8,7 @@ T_m = (T_in + T_out) / 2;           % [K]
 rho_Pb = @(T) 11441 - 1.2795 .* T;        % [kg/m^3]
 mu_Pb = @(T) 4.55e-4 .* exp(1069 ./ T);   % [Pa*s]
 
-rho_in = rho_Pb(T_in);
+rho_in = rho_Pb(T_in); 
 rho_out = rho_Pb(T_out);
 rho_m = rho_Pb(T_m);
 mu_m = mu_Pb(T_m);
