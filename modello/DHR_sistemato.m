@@ -197,8 +197,8 @@ function [f_D, f_DL, f_DT, Cf1L, Cf1T, regime] = cheng_todreas_f(x, Re)
     b_l = 216.9;
     c_l = -190.2;
 
-    Cf1L = a_l + b_l*y - c_l*y^2;
-    Cf1T = a_t + b_t*y - c_t*y^2;
+    Cf1L = a_l + b_l*y + c_l*y^2;
+    Cf1T = a_t + b_t*y + c_t*y^2;
    
     f_DL = Cf1L / Re;
     f_DT = Cf1T / (Re^0.18);
